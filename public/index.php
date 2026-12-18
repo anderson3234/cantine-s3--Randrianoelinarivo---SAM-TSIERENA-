@@ -177,4 +177,74 @@ Flight::route('POST /reserver', function () {
     ]);
 });
 
+
+
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $pdo = Database::connexion();
+
+    $erreur = null;
+    $dateTexte = $_POST['date_jour'] ?? '';
+    $dateJour = DateTime::createFromFormat('!Y-m-d', $dateTexte);
+
+    // Chercher la réservation
+    $requete = $pdo->prepare('SELECT * FROM reservations WHERE id = ?');
+    $requete->execute([$id]);
+    $reservation = $requete->fetch();
+
+    // Vérifier les conditions
+    if (!$dateJour || $dateJour->format('Y-m-d') !== $dateTexte) {
+        $erreur = 'Refuser-R8';
+    } elseif (!$reservation) {
+        $erreur = 'Refuser-R8';
+    } elseif ($reservation['statut'] === 'annulee') {
+        $erreur = 'Refuser-R8.';
+    } else {
+        $dateDebut = new DateTime($reservation['date_debut']);
+        $ecart = (int) $dateJour->diff($dateDebut)->format('%r%a');
+
+        if ($ecart < 0) {
+            $erreur = 'R8 : réservation déjà commencée.';
+        } else {
+            // Calculer le pourcentage
+            if ($ecart >= 7) {
+                $pourcentage = 100;
+            } elseif ($ecart >= 3) {
+                $pourcentage = 50;
+            } else {
+                $pourcentage = 0;
+            }
+
+            // Calculer le remboursement
+            $remboursement = intdiv(
+                (int) $reservation['montant'] * $pourcentage,
+                100
+            );
+
+            // Annuler la réservation
+            $requete = $pdo->prepare("UPDATE reservations
+                SET statut = 'annulee',
+                    date_annulation = ?,
+                    remboursement = ?
+                WHERE id = ?");
+
+            $requete->execute([
+                $dateTexte,
+                $remboursement,
+                $id
+            ]);
+        }
+    }
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT * FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $erreur ?? 'acceptée. Remboursement : '. $remboursement . ' Ar'.'('.$pourcentage.'%)' ,
+        'type' => $erreur === null ? 'succes' : 'erreur',
+        'saisie' => [],
+        'dateJour' => $dateTexte
+    ]);
+});
+
+
 Flight::start();
