@@ -14,7 +14,7 @@ Une ligne par demande.
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-18| Chat GPT | sur le requete insert | modifie car il y une code que je ne sais pas | verifier par le page | 336393b |
-| 2 | | | | | | |
+| 2 | 2026-12-18| Chat GPT | syntaxe des code| gardé | | 474216c |
 
 ## Bilan personnel
 

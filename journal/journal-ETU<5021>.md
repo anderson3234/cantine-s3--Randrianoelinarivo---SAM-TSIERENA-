@@ -16,7 +16,8 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 |2026-12-18 14:39 | Dépot , public créé , premier commit "Projet de depart " | 47d04a5  | Page d'accueill affiche | Zarlin a cloné le depot , il voit le même resiltat sur l'affichage|
 |2026-12-18 15:40  | R1 R2 fini | 336393b | N1-01 , N1-14 , N1-09 | Lit mon code qui recupere les donners et fais les traitement |
-| 2026-12-18 16:25 | Pull du projet T1 compltet par Zarlin | | N1-22 , N1-19 | M'aider à comprendre les tache q'il a fait |
+| 2026-12-18 16:25 | Pull du projet T1 compltet par Zarlin | 4a5cecf | N1-22 , N1-19 | M'aider à comprendre les tache q'il a fait |
+|2026-12-18 16:45 | Fais le T5 R5,R6,R7|  | N2 6 | Zarlin a commencer a faire le T6 | 
 
 ## Difficultés rencontrées
 
