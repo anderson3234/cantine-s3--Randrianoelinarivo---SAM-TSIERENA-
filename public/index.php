@@ -54,25 +54,63 @@ Flight::route('POST /reserver', function () {
     }
 
     //  vérifier les dates
-   if ($erreur === null) {
-    $dateDebut = DateTime::createFromFormat('!Y-m-d', $debut);
-    $dateFin   = DateTime::createFromFormat('!Y-m-d', $fin);
+    if ($erreur === null) {
+        $dateDebut = DateTime::createFromFormat('!Y-m-d', $debut);
+        $dateFin   = DateTime::createFromFormat('!Y-m-d', $fin);
 
-    $debutValide = $dateDebut !== false && $dateDebut->format('Y-m-d') === $debut;
-    $finValide   = $dateFin !== false && $dateFin->format('Y-m-d') === $fin;
+        $debutValide = $dateDebut !== false && $dateDebut->format('Y-m-d') === $debut;
+        $finValide   = $dateFin !== false && $dateFin->format('Y-m-d') === $fin;
 
-    if (!$debutValide || !$finValide) {
-        $erreur = 'Refusé-R2.';
-    } else {
-        $ecart = (int) $dateDebut->diff($dateFin)->format('%r%a');
-
-        if ($ecart < 0) {
+        if (!$debutValide || !$finValide) {
             $erreur = 'Refusé-R2.';
-        } elseif ($ecart + 1 > 5) {
-            $erreur = 'Refusé-R2.';
+        } else {
+            $ecart = (int) $dateDebut->diff($dateFin)->format('%r%a');
+
+            if ($ecart < 0) {
+                $erreur = 'Refusé-R2.';
+            } elseif ($ecart + 1 > 5) {
+                $erreur = 'Refusé-R2.';
+            }
         }
     }
-}
+    ///verification delai de 2 jours
+    if ($erreur === null) {
+        $dateJour = new DateTime($_POST['date_jour'] ?? '2026-03-02');
+        $dateMinimum = (clone $dateJour)->modify('+2 days');
+
+        if ($dateDebut < $dateMinimum) {
+            $erreur = 'Refuser-R3.';
+        }
+    }
+
+    // R4 : vérifier les couverts disponibles
+    if ($erreur === null) {
+        $requete = $pdo->prepare("
+        SELECT SUM(couverts) AS total
+        FROM reservations
+        WHERE statut = 'confirmee'
+        AND date_debut <= ?
+        AND date_fin >= ?
+    ");
+
+        $jour = clone $dateDebut;
+
+        while ($jour <= $dateFin) {
+            $date = $jour->format('Y-m-d');
+
+            $requete->execute([$date, $date]);
+            $resultat = $requete->fetch();
+
+            $total = (int) $resultat['total'];
+
+            if ($total + (int) $couverts > 120) {
+                $erreur = 'Refuser-R4.';
+                break;
+            }
+
+            $jour->modify('+1 day');
+        }
+    }
 
     if ($erreur === null) {
         $requete = $pdo->prepare('INSERT INTO reservations
