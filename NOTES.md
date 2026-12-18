@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A |RANDRIANOELINARIVO Anderson Fanaja | ETU5021 | anderson3234|
+| Étudiant B | SAM TSIERENA Zarlin | ETU4973 | stsierena-afk |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/anderson3234/cantine-s3--Randrianoelinarivo---SAM-TSIERENA-.git
 
 ---
 
