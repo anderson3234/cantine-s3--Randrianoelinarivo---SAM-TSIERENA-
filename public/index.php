@@ -7,6 +7,32 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Database;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
+function calculerMontant($couverts, $dateDebut, $dateFin, $dateJour, $prix)
+{
+    // Nombre de jours et de repas
+    $jours = $dateDebut->diff($dateFin)->days + 1;
+    $repas = $couverts * $jours;
+
+    // R5 : prix de base
+    $montant = $repas * $prix;
+
+    $ecart = (int) $dateJour->diff($dateDebut)->format('%r%a');
+
+    // Majoration de 10 %
+    if ($ecart >= 2 && $ecart <= 4) {
+        $montant += intdiv($montant * 10, 100);
+    }
+
+    // R6 : remise de 10 %
+    if ($repas >= 100) {
+        $montant -= intdiv($montant * 10, 100);
+    }
+
+    // R7 : arrondir à la centaine supérieure
+    $montant = intdiv($montant + 99, 100) * 100;
+
+    return $montant;
+}
 
 // Page d'accueil : formulaire de réservation et liste des réservations.
 Flight::route('GET /', function () {
@@ -56,10 +82,10 @@ Flight::route('POST /reserver', function () {
     //  vérifier les dates
     if ($erreur === null) {
         $dateDebut = DateTime::createFromFormat('!Y-m-d', $debut);
-        $dateFin   = DateTime::createFromFormat('!Y-m-d', $fin);
+        $dateFin = DateTime::createFromFormat('!Y-m-d', $fin);
 
         $debutValide = $dateDebut !== false && $dateDebut->format('Y-m-d') === $debut;
-        $finValide   = $dateFin !== false && $dateFin->format('Y-m-d') === $fin;
+        $finValide = $dateFin !== false && $dateFin->format('Y-m-d') === $fin;
 
         if (!$debutValide || !$finValide) {
             $erreur = 'Refusé-R2.';
@@ -111,10 +137,22 @@ Flight::route('POST /reserver', function () {
             $jour->modify('+1 day');
         }
     }
-
     if ($erreur === null) {
+        $requete = $pdo->prepare('SELECT prix FROM menus WHERE code = ?');
+        $requete->execute([$menu]);
+        $prix = (int) $requete->fetchColumn();
+
+        $montant = calculerMontant(
+            (int) $couverts,
+            $dateDebut,
+            $dateFin,
+            $dateJour,
+            $prix
+        );
+
         $requete = $pdo->prepare('INSERT INTO reservations
-        (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+        (client, menu, couverts, date_debut, date_fin,
+         montant, statut, date_reservation)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
 
         $requete->execute([
@@ -123,16 +161,16 @@ Flight::route('POST /reserver', function () {
             (int) $couverts,
             $debut,
             $fin,
-            0,
+            $montant,
             'confirmee',
-            $_POST['date_jour']
+            $dateJour->format('Y-m-d')
         ]);
     }
 
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
         'menus' => $pdo->query('SELECT * FROM menus ORDER BY prix')->fetchAll(),
-        'message' => $erreur ?? 'Accepté.',
+        'message' => $erreur ?? 'Accepté-montant : ' . $montant . ' Ar',
         'type' => $erreur === null ? 'succes' : 'erreur',
         'saisie' => $_POST,
         'dateJour' => $_POST['date_jour'] ?? '2026-03-02'
