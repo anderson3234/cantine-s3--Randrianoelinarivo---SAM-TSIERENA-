@@ -13,7 +13,7 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-18 | chat GPT | Syntaxe couvert disponible | Modifier car il y a que je ne sais pas | teste sur l'affichage |  |
+| 1 | 2026-12-18 | chat GPT | Syntaxe couvert disponible | Modifier car il y a que je ne sais pas | teste sur l'affichage | 4a5cecf |
 | 2 | | | | | | |
 
 ## Bilan personnel

@@ -88,9 +88,10 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Ils ne permettent pas de vérifier toutes les règles métier. et ne peut pas controller la date
+2. la requête SQL, avec une condition qui ignore les réservations annulées. Mdm hanta verait que il n y as plus de place disponible
+3. Pour afficher les erreurs toujours dans le même ordre.Exemple : -Nombre de personnes : -2.
+-Date de réservation : date passée. 
 
 ### Niveau 2
 
